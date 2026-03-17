@@ -29,9 +29,9 @@ Freight Team
 """
 
 
-def send_emails(loads: list[dict], carriers: list[dict], gmail_user: str, gmail_app_password: str, dry_run: bool = False):
+def send_emails(loads: list[dict], carriers: list[dict], email_user: str, email_password: str, provider: str = "gmail", dry_run: bool = False):
     """Send one email per carrier listing all available loads."""
-    print(f"\n{'[DRY RUN] ' if dry_run else ''}Preparing to send {len(carriers)} email(s) — one per carrier with all {len(loads)} load(s).\n")
+    print(f"\n{'[DRY RUN] ' if dry_run else ''}Preparing to send {len(carriers)} email(s) via {provider.upper()} — one per carrier with all {len(loads)} load(s).\n")
 
     if dry_run:
         for carrier in carriers:
@@ -39,20 +39,42 @@ def send_emails(loads: list[dict], carriers: list[dict], gmail_user: str, gmail_
         print("\nDry run complete. No emails were sent.")
         return
 
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(gmail_user, gmail_app_password)
+    # Select SMTP server based on provider
+    smtp_config = {
+        "gmail": {"host": "smtp.gmail.com", "port": 465},
+        "outlook": {"host": "smtp-mail.outlook.com", "port": 587}
+    }
+
+    if provider.lower() not in smtp_config:
+        print(f"Error: Unsupported email provider '{provider}'. Use 'gmail' or 'outlook'.")
+        return
+
+    config = smtp_config[provider.lower()]
+    use_ssl = provider.lower() == "gmail"
+
+    try:
+        if use_ssl:
+            server = smtplib.SMTP_SSL(config["host"], config["port"])
+        else:
+            server = smtplib.SMTP(config["host"], config["port"])
+            server.starttls()
+
+        server.login(email_user, email_password)
         sent = 0
         for carrier in carriers:
             msg = MIMEMultipart()
-            msg["From"] = gmail_user
+            msg["From"] = email_user
             msg["To"] = carrier["Email"]
             msg["Subject"] = f"Available Loads ({len(loads)} listings) — Freight Team"
             msg.attach(MIMEText(compose_email(carrier, loads), "plain"))
             try:
-                server.sendmail(gmail_user, carrier["Email"], msg.as_string())
+                server.sendmail(email_user, carrier["Email"], msg.as_string())
                 sent += 1
                 print(f"  ✓ Sent all loads to {carrier['Carrier Name']} <{carrier['Email']}>")
             except Exception as e:
                 print(f"  ✗ Failed to send to {carrier['Email']}: {e}")
 
-    print(f"\nDone. {sent}/{len(carriers)} emails sent.")
+        server.quit()
+        print(f"\nDone. {sent}/{len(carriers)} emails sent.")
+    except Exception as e:
+        print(f"Error: Failed to connect to {provider.upper()} SMTP server: {e}")

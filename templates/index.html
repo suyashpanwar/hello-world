@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiamail - Freight Load Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #f5f5f5;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            font-size: 0.95em;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .action-cell {
+            text-align: center;
+        }
+
+        .footer {
+            background: #f9f9f9;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .send-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .send-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .provider-select {
+            display: flex;
+            gap: 15px;
+        }
+
+        .provider-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .provider-option input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .provider-option label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dry-run-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dry-run-option input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .dry-run-option label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .alert.info {
+            background: #bee3f8;
+            color: #2c5282;
+            border: 1px solid #90cdf4;
+        }
+
+        .add-row-btn {
+            padding: 10px 15px;
+            font-size: 0.9em;
+        }
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .section-actions button {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📧 Chiamail</h1>
+            <p>Freight Load Manager - Send loads to carriers with ease</p>
+        </header>
+
+        <div class="content">
+            <!-- Loads Section -->
+            <div class="section">
+                <h2>📦 Available Loads</h2>
+                <div class="table-wrapper">
+                    <table id="loadsTable">
+                        <thead>
+                            <tr id="loadsHeader"></tr>
+                        </thead>
+                        <tbody id="loadsBody"></tbody>
+                    </table>
+                </div>
+                <div class="section-actions">
+                    <button class="btn-secondary add-row-btn" onclick="addLoadRow()">+ Add Load</button>
+                    <button class="btn-primary" onclick="saveLoads()">💾 Save Loads</button>
+                </div>
+            </div>
+
+            <!-- Carriers Section -->
+            <div class="section">
+                <h2>🚚 Carriers</h2>
+                <div class="table-wrapper">
+                    <table id="carriersTable">
+                        <thead>
+                            <tr id="carriersHeader"></tr>
+                        </thead>
+                        <tbody id="carriersBody"></tbody>
+                    </table>
+                </div>
+                <div class="section-actions">
+                    <button class="btn-secondary add-row-btn" onclick="addCarrierRow()">+ Add Carrier</button>
+                    <button class="btn-primary" onclick="saveCarriers()">💾 Save Carriers</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div id="alert" class="alert"></div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Sending emails...</p>
+            </div>
+
+            <div class="send-section">
+                <h3>📮 Send Emails</h3>
+                <div class="provider-select">
+                    <div class="provider-option">
+                        <input type="radio" id="gmailProvider" name="provider" value="gmail" checked>
+                        <label for="gmailProvider">Gmail</label>
+                    </div>
+                    <div class="provider-option">
+                        <input type="radio" id="outlookProvider" name="provider" value="outlook">
+                        <label for="outlookProvider">Outlook</label>
+                    </div>
+                </div>
+                <div class="dry-run-option">
+                    <input type="checkbox" id="dryRunCheckbox">
+                    <label for="dryRunCheckbox">Dry Run (preview only)</label>
+                </div>
+                <button class="btn-success" onclick="sendEmails()" style="width: 100%;">🚀 Send Emails</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loadsData = [];
+        let carriersData = [];
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLoads();
+            loadCarriers();
+        });
+
+        function showAlert(message, type = 'info') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert show ${type}`;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        function loadLoads() {
+            fetch('/api/loads')
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        loadsData = result.data;
+                        renderLoadsTable();
+                    } else {
+                        showAlert('Error loading loads: ' + result.error, 'error');
+                    }
+                })
+                .catch(err => showAlert('Error: ' + err.message, 'error'));
+        }
+
+        function loadCarriers() {
+            fetch('/api/carriers')
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        carriersData = result.data;
+                        renderCarriersTable();
+                    } else {
+                        showAlert('Error loading carriers: ' + result.error, 'error');
+                    }
+                })
+                .catch(err => showAlert('Error: ' + err.message, 'error'));
+        }
+
+        function renderLoadsTable() {
+            if (loadsData.length === 0) {
+                document.getElementById('loadsHeader').innerHTML = '';
+                document.getElementById('loadsBody').innerHTML = '<tr><td colspan="100%">No loads yet. Click "Add Load" to create one.</td></tr>';
+                return;
+            }
+
+            const headers = Object.keys(loadsData[0]);
+            let headerHtml = headers.map(h => `<th>${h}</th>`).join('');
+            headerHtml += '<th style="width: 50px;">Action</th>';
+            document.getElementById('loadsHeader').innerHTML = headerHtml;
+
+            let bodyHtml = loadsData.map((load, idx) => {
+                let row = '<tr>';
+                headers.forEach(header => {
+                    row += `<td><input type="text" value="${load[header] || ''}" onchange="loadsData[${idx}]['${header}'] = this.value"></td>`;
+                });
+                row += `<td class="action-cell"><button class="btn-danger" onclick="loadsData.splice(${idx}, 1); renderLoadsTable();">✕</button></td>`;
+                row += '</tr>';
+                return row;
+            }).join('');
+            document.getElementById('loadsBody').innerHTML = bodyHtml;
+        }
+
+        function renderCarriersTable() {
+            if (carriersData.length === 0) {
+                document.getElementById('carriersHeader').innerHTML = '';
+                document.getElementById('carriersBody').innerHTML = '<tr><td colspan="100%">No carriers yet. Click "Add Carrier" to create one.</td></tr>';
+                return;
+            }
+
+            const headers = Object.keys(carriersData[0]);
+            let headerHtml = headers.map(h => `<th>${h}</th>`).join('');
+            headerHtml += '<th style="width: 50px;">Action</th>';
+            document.getElementById('carriersHeader').innerHTML = headerHtml;
+
+            let bodyHtml = carriersData.map((carrier, idx) => {
+                let row = '<tr>';
+                headers.forEach(header => {
+                    row += `<td><input type="text" value="${carrier[header] || ''}" onchange="carriersData[${idx}]['${header}'] = this.value"></td>`;
+                });
+                row += `<td class="action-cell"><button class="btn-danger" onclick="carriersData.splice(${idx}, 1); renderCarriersTable();">✕</button></td>`;
+                row += '</tr>';
+                return row;
+            }).join('');
+            document.getElementById('carriersBody').innerHTML = bodyHtml;
+        }
+
+        function addLoadRow() {
+            if (loadsData.length === 0) {
+                loadsData.push({
+                    'Load ID': '',
+                    'Origin': '',
+                    'Destination': '',
+                    'Pickup Date': '',
+                    'Delivery Date': '',
+                    'Weight (lbs)': '',
+                    'Rate ($)': ''
+                });
+            } else {
+                const keys = Object.keys(loadsData[0]);
+                const newRow = {};
+                keys.forEach(k => newRow[k] = '');
+                loadsData.push(newRow);
+            }
+            renderLoadsTable();
+        }
+
+        function addCarrierRow() {
+            if (carriersData.length === 0) {
+                carriersData.push({
+                    'Carrier Name': '',
+                    'Email': ''
+                });
+            } else {
+                const keys = Object.keys(carriersData[0]);
+                const newRow = {};
+                keys.forEach(k => newRow[k] = '');
+                carriersData.push(newRow);
+            }
+            renderCarriersTable();
+        }
+
+        function saveLoads() {
+            fetch('/api/loads', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: loadsData })
+            })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert('Loads saved successfully!', 'success');
+                    } else {
+                        showAlert('Error saving loads: ' + result.error, 'error');
+                    }
+                })
+                .catch(err => showAlert('Error: ' + err.message, 'error'));
+        }
+
+        function saveCarriers() {
+            fetch('/api/carriers', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data: carriersData })
+            })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success) {
+                        showAlert('Carriers saved successfully!', 'success');
+                    } else {
+                        showAlert('Error saving carriers: ' + result.error, 'error');
+                    }
+                })
+                .catch(err => showAlert('Error: ' + err.message, 'error'));
+        }
+
+        function sendEmails() {
+            const provider = document.querySelector('input[name="provider"]:checked').value;
+            const dryRun = document.getElementById('dryRunCheckbox').checked;
+
+            document.getElementById('loading').style.display = 'block';
+
+            fetch('/api/send-emails', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider, dry_run: dryRun })
+            })
+                .then(res => res.json())
+                .then(result => {
+                    document.getElementById('loading').style.display = 'none';
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                    } else {
+                        showAlert('Error: ' + result.error, 'error');
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('loading').style.display = 'none';
+                    showAlert('Error: ' + err.message, 'error');
+                });
+        }
+    </script>
+</body>
+</html>
